@@ -2,6 +2,7 @@
 using habitosAPI.Models;
 using habitosAPI.Repository.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using SystemTextJsonPatch;
 
 namespace habitosAPI.Repository;
 
@@ -15,9 +16,12 @@ public class HabitosRepository : IHabitosRepository
         _context = context;
     }
 
-    public Task<HabitosModel> Create(HabitosModel model)
+    public async Task<HabitosModel> Create(HabitosModel model)
     {
-        throw new NotImplementedException();
+        _context.Habitos.Add(model);
+        await _context.SaveChangesAsync();
+
+        return model;
     }
 
     public async Task<IEnumerable<HabitosModel>> GetAll()
@@ -30,8 +34,13 @@ public class HabitosRepository : IHabitosRepository
         return await _context.Habitos.FirstOrDefaultAsync(x => x.IdHabitos == id);
     }
 
-    public Task<HabitosModel> Update(HabitosModel model)
+    public Task<HabitosModel> Update(int id, HabitosModel model)
     {
         throw new NotImplementedException();
+    }
+
+    public async Task UpdateNoBanco()
+    {
+        await _context.SaveChangesAsync();
     }
 }

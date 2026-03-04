@@ -1,4 +1,6 @@
-﻿using habitosAPI.Models;
+﻿using habitosAPI.DTOs;
+using habitosAPI.Models;
+using SystemTextJsonPatch;
 
 namespace habitosAPI.Services.Interfaces;
 
@@ -6,6 +8,6 @@ public interface IHabitosService
 {
     Task< IEnumerable<HabitosModel>> ObterListaHabitos();
     Task<HabitosModel> ObterHabitoPorId(int id);
-    Task<HabitosModel> AtualizarHabito(HabitosModel habito);
+    Task<bool> AtualizarHabitoParcial(int id ,JsonPatchDocument<HabitoPatchDto> habitoDto);
     Task<HabitosModel> CriarHabito(HabitosModel habito);
 }

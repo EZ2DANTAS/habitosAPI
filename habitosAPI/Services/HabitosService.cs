@@ -1,8 +1,10 @@
-﻿using habitosAPI.Excepions;
+﻿using habitosAPI.DTOs;
+using habitosAPI.Excepions;
 using habitosAPI.Models;
 using habitosAPI.Repository.Interfaces;
 using habitosAPI.Services.Interfaces;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SystemTextJsonPatch;
 
 namespace habitosAPI.Services;
 
@@ -14,15 +16,34 @@ public class HabitosService : IHabitosService
     {
         _habitosRepository = habitosRepository;
     }
-
-    public Task<HabitosModel> AtualizarHabito(HabitosModel habito)
+    public async Task<bool> AtualizarHabitoParcial(int id, JsonPatchDocument<HabitoPatchDto> habitopatchDto)
     {
-        throw new NotImplementedException();
+        var habitos = _habitosRepository.GetById(id);
+
+        if (habitos == null)
+            throw new NotFoundExcepion("Nenhum usuario encontrado com esse ID");
+
+        HabitoPatchDto habitoDto = new HabitoPatchDto
+        {
+            StatusHabitos = habitos.Result.StatusHabitos,
+        };
+
+        habitopatchDto.ApplyTo(habitoDto);
+
+        habitos.Result.StatusHabitos = habitoDto.StatusHabitos ?? habitos.Result.StatusHabitos;
+        await _habitosRepository.UpdateNoBanco();
+
+        return true;
+
     }
 
-    public Task<HabitosModel> CriarHabito(HabitosModel hatbito)
+    public async Task<HabitosModel> CriarHabito(HabitosModel habito)
     {
-        throw new NotImplementedException();
+        if (habito is null)
+            throw new NoCreateExcepiton("A criação do Habito não foi efetuada");
+
+        var resultado = await _habitosRepository.Create(habito);
+        return resultado;
     }
 
     public async Task<HabitosModel> ObterHabitoPorId(int id)
